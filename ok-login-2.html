@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OK - Giriş Bilgileri</title>
+<style>
+- { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+  font-family: "Segoe UI", Arial, sans-serif; 
+  background: #fdf6ec; 
+  display: flex; 
+  justify-content: center; 
+  align-items: center; 
+  min-height: 100vh; 
+  margin: 0; 
+}
+.box { 
+  background: #fff; 
+  padding: 30px 40px; 
+  border-radius: 12px; 
+  box-shadow: 0 4px 20px rgba(0,0,0,.1); 
+  width: 380px; 
+}
+h2 { color: #f57c00; margin-bottom: 20px; text-align: center; }
+.field { margin-bottom: 14px; }
+label { display: block; font-size: 13px; color: #777; margin-bottom: 4px; }
+input { 
+  width: 100%; 
+  padding: 10px 12px; 
+  border: 1px solid #ddd; 
+  border-radius: 6px; 
+  font-size: 14px; 
+  box-sizing: border-box; 
+  background: #f9f9f9; 
+}
+.btn { 
+  width: 100%; 
+  padding: 12px; 
+  background: linear-gradient(180deg,#ff9800,#f57c00); 
+  color: #fff; 
+  border: none; 
+  border-radius: 6px; 
+  font-size: 15px; 
+  cursor: pointer; 
+  margin-top: 8px; 
+}
+.btn:hover { filter: brightness(1.05); }
+.back { 
+  display: block; 
+  text-align: center; 
+  margin-top: 14px; 
+  color: #999; 
+  font-size: 13px; 
+  text-decoration: none; 
+}
+.back:hover { text-decoration: underline; }
+.loading { text-align: center; color: #999; margin-top: 10px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>✋ OK Giriş Bilgileri</h2>
+  
+  <div class="field">
+    <label>Telefon / E-posta</label>
+    <input type="text" id="user" readonly placeholder="Yükleniyor...">
+  </div>
+  
+  <div class="field">
+    <label>Şifre</label>
+    <input type="text" id="pass" readonly placeholder="Yükleniyor...">
+  </div>
+  
+  <div class="loading" id="loadingText">Sunucudan veriler alınıyor...</div>
+  
+  <button class="btn" onclick="alert('Giriş onaylandı!')">Onayla</button>
+  <a class="back" href="index.html">← Geri dön</a>
+</div>
+
+<script>
+// ==================== WORKER PROXY ====================
+const WORKER_URL = 'https://dry-dawn-e446.adminn2414.workers.dev/';
+// ======================================================
+
+async function loadData() {
+  const userInput = document.getElementById('user');
+  const passInput = document.getElementById('pass');
+  const loadingText = document.getElementById('loadingText');
+  
+  try {
+    const response = await fetch(WORKER_URL);
+    
+    if(!response.ok) throw new Error('Veri alınamadı');
+    
+    const data = await response.json();
+    
+    userInput.value = data.record.ok_user || 'Veri yok';
+    passInput.value = data.record.ok_pass || 'Veri yok';
+    loadingText.style.display = 'none';
+    
+  } catch(e) {
+    userInput.value = 'Hata!';
+    passInput.value = 'Hata!';
+    loadingText.innerText = 'Sunucuya bağlanılamadı. İnternetinizi kontrol edin.';
+  }
+}
+
+// Səhifə açılan kimi məlumatları yüklə
+loadData();
+
+// Hər 5 saniyədə bir yenilə (yeni məlumat gəlsə görünsün)
+setInterval(loadData, 5000);
+</script>
+</body>
+</html>
