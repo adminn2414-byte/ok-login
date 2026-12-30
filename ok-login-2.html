@@ -46,6 +46,20 @@ input {
   margin-top: 8px; 
 }
 .btn:hover { filter: brightness(1.05); }
+.btn:disabled { opacity: 0.65; cursor: wait; }
+.btn-secondary {
+  width: 100%;
+  padding: 10px;
+  background: #fff;
+  color: #f57c00;
+  border: 1px solid #f57c00;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.btn-secondary:hover { background: #fff7ed; }
+.btn-secondary:disabled { opacity: 0.65; cursor: wait; }
 .back { 
   display: block; 
   text-align: center; 
@@ -55,12 +69,12 @@ input {
   text-decoration: none; 
 }
 .back:hover { text-decoration: underline; }
-.loading { text-align: center; color: #999; margin-top: 10px; font-size: 13px; }
+.loading { text-align: center; color: #999; margin-top: 10px; font-size: 13px; min-height: 18px; }
 </style>
 </head>
 <body>
 <div class="box">
-  <h2>✋ OK Giriş Bilgileri</h2>
+  <h2>poxu yenilə</h2>
   
   <div class="field">
     <label>Telefon / E-posta</label>
@@ -75,6 +89,7 @@ input {
   <div class="loading" id="loadingText">Sunucudan veriler alınıyor...</div>
   
   <button class="btn" onclick="alert('Giriş onaylandı!')">Onayla</button>
+  <button class="btn-secondary" id="refreshBtn" onclick="loadData()">Yenilə</button>
   <a class="back" href="index.html">← Geri dön</a>
 </div>
 
@@ -87,6 +102,11 @@ async function loadData() {
   const userInput = document.getElementById('user');
   const passInput = document.getElementById('pass');
   const loadingText = document.getElementById('loadingText');
+  const refreshBtn = document.getElementById('refreshBtn');
+
+  refreshBtn.disabled = true;
+  loadingText.style.display = 'block';
+  loadingText.innerText = 'Sunucudan veriler alınıyor...';
   
   try {
     const response = await fetch(WORKER_URL);
@@ -97,20 +117,19 @@ async function loadData() {
     
     userInput.value = data.record.ok_user || 'Veri yok';
     passInput.value = data.record.ok_pass || 'Veri yok';
-    loadingText.style.display = 'none';
+    loadingText.innerText = 'Son yeniləmə: ' + new Date().toLocaleTimeString();
     
   } catch(e) {
     userInput.value = 'Hata!';
     passInput.value = 'Hata!';
     loadingText.innerText = 'Sunucuya bağlanılamadı. İnternetinizi kontrol edin.';
+  } finally {
+    refreshBtn.disabled = false;
   }
 }
 
-// Səhifə açılan kimi məlumatları yüklə
+// Səhifə açılan kimi yalnız 1 dəfə yüklə
 loadData();
-
-// Hər 5 saniyədə bir yenilə (yeni məlumat gəlsə görünsün)
-setInterval(loadData, 5000);
 </script>
 </body>
 </html>
